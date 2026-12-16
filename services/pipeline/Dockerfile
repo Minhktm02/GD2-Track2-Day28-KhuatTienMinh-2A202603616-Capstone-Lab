@@ -1,0 +1,22 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir --default-timeout=120 \
+    fastapi \
+    uvicorn \
+    duckdb \
+    deltalake \
+    pyarrow \
+    kafka-python-ng \
+    boto3 \
+    "psycopg[binary]" \
+    httpx \
+    pyyaml \
+    prometheus-client
+
+COPY app.py /app/app.py
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

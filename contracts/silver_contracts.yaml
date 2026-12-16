@@ -1,0 +1,73 @@
+version: "1.0"
+kind: DataContract
+name: vin-day28-silver-contracts
+checks:
+  # --- crm.accounts ---
+  - name: accounts_not_empty
+    dataset: accounts
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM silver_accounts"
+  - name: accounts_unique_id
+    dataset: accounts
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT id) FROM silver_accounts"
+  - name: accounts_id_pattern
+    dataset: accounts
+    sql: "SELECT COUNT(*) FROM silver_accounts WHERE id IS NULL OR NOT regexp_matches(id, '^C-[0-9]+$')"
+  - name: accounts_non_empty_strings
+    dataset: accounts
+    sql: "SELECT COUNT(*) FROM silver_accounts WHERE COALESCE(trim(display_name), '') = '' OR COALESCE(trim(region), '') = ''"
+  - name: accounts_valid_status
+    dataset: accounts
+    sql: "SELECT COUNT(*) FROM silver_accounts WHERE status NOT IN ('active', 'paused', 'pending')"
+  - name: accounts_valid_segment
+    dataset: accounts
+    sql: "SELECT COUNT(*) FROM silver_accounts WHERE segment NOT IN ('sme', 'mid', 'enterprise')"
+  - name: accounts_credit_non_negative
+    dataset: accounts
+    sql: "SELECT COUNT(*) FROM silver_accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"
+  - name: accounts_segment_credit_cap
+    dataset: accounts
+    sql: >
+      SELECT COUNT(*) FROM silver_accounts
+      WHERE (segment = 'sme' AND credit_vnd > 400000000)
+         OR (segment = 'mid' AND credit_vnd > 2000000000)
+         OR (segment = 'enterprise' AND credit_vnd > 10000000000)
+
+  # --- erp.orders ---
+  - name: orders_not_empty
+    dataset: orders
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM silver_orders"
+  - name: orders_unique_id
+    dataset: orders
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT id) FROM silver_orders"
+  - name: orders_id_pattern
+    dataset: orders
+    sql: "SELECT COUNT(*) FROM silver_orders WHERE id IS NULL OR NOT regexp_matches(id, '^O-[0-9]+$')"
+  - name: orders_valid_status
+    dataset: orders
+    sql: "SELECT COUNT(*) FROM silver_orders WHERE status NOT IN ('draft', 'confirmed', 'paid')"
+  - name: orders_amount_non_negative
+    dataset: orders
+    sql: "SELECT COUNT(*) FROM silver_orders WHERE amount_vnd IS NULL OR amount_vnd < 0"
+  - name: orders_fk_account_exists
+    dataset: orders
+    sql: "SELECT COUNT(*) FROM silver_orders o LEFT JOIN silver_accounts a ON o.account_id = a.id WHERE a.id IS NULL"
+
+  # --- erp.credit_requests ---
+  - name: credit_requests_not_empty
+    dataset: credit_requests
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM silver_credit_requests"
+  - name: credit_requests_unique_id
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT id) FROM silver_credit_requests"
+  - name: credit_requests_unique_idempotency_key
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT idempotency_key) FROM silver_credit_requests"
+  - name: credit_requests_amount_positive
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) FROM silver_credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"
+  - name: credit_requests_valid_status
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) FROM silver_credit_requests WHERE status NOT IN ('submitted', 'approved', 'rejected')"
+  - name: credit_requests_fk_account_exists
+    dataset: credit_requests
+    sql: "SELECT COUNT(*) FROM silver_credit_requests r LEFT JOIN silver_accounts a ON r.account_id = a.id WHERE a.id IS NULL"
