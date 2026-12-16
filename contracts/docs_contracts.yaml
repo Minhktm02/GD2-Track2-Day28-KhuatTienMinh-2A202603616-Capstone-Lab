@@ -1,0 +1,22 @@
+version: "1.0"
+kind: DataContract
+name: vin-day28-docs-contracts
+checks:
+  - name: docs_not_empty
+    dataset: documents
+    sql: "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM silver_documents"
+  - name: docs_unique_id
+    dataset: documents
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT id) FROM silver_documents"
+  - name: docs_id_pattern
+    dataset: documents
+    sql: "SELECT COUNT(*) FROM silver_documents WHERE id IS NULL OR NOT regexp_matches(id, '^DOC-[A-Z0-9]+-[0-9]+$')"
+  - name: docs_non_empty_fields
+    dataset: documents
+    sql: "SELECT COUNT(*) FROM silver_documents WHERE COALESCE(trim(title), '') = '' OR COALESCE(trim(content), '') = ''"
+  - name: docs_valid_min_role
+    dataset: documents
+    sql: "SELECT COUNT(*) FROM silver_documents WHERE min_role NOT IN ('viewer', 'analyst', 'admin')"
+  - name: docs_valid_category
+    dataset: documents
+    sql: "SELECT COUNT(*) FROM silver_documents WHERE category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')"
