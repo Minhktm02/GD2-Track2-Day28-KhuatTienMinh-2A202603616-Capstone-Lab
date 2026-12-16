@@ -1,0 +1,97 @@
+{
+  "uid": "vin-day28-overview",
+  "title": "Vin Day 28 - Internal Data Assistant Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Targets UP (of 10)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(up)", "refId": "A" }]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Published Gold Version",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "day28_pipeline_gold_version", "refId": "A" }]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Agent Availability (1h)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "day28:agent_availability_1h * 100", "refId": "A" }]
+    },
+    {
+      "id": 4, "type": "stat", "title": "CDC Delay (seconds)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "day28_pipeline_cdc_delay_seconds", "refId": "A" }]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Targets UP/DOWN by Job",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "up", "legendFormat": "{{job}}", "refId": "A" }]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Agent Chat Latency p95 (5m, s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "day28:agent_latency_p95_5m", "legendFormat": "p95", "refId": "A" }]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Agent Chats by Outcome",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 10 },
+      "targets": [{ "expr": "day28_agent_chats_total", "legendFormat": "{{outcome}}", "refId": "A" }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "MCP Tool Calls by Tool",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 10 },
+      "targets": [{ "expr": "sum by (tool) (day28_mcp_tool_calls_total)", "legendFormat": "{{tool}}", "refId": "A" }]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Denied Tool Calls by Tool & Role",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 16 },
+      "targets": [{ "expr": "day28_agent_tool_denied_total", "legendFormat": "{{tool}} ({{role}})", "refId": "A" }]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Pipeline Bronze Heartbeat (15m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 16 },
+      "targets": [{ "expr": "increase(day28_pipeline_steps_total{step=\"bronze\",outcome=\"ok\"}[15m])", "legendFormat": "bronze_ok_15m", "refId": "A" }]
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Sandbox Runs by Outcome",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 22 },
+      "targets": [{ "expr": "day28_sandbox_runs_total", "legendFormat": "{{outcome}}", "refId": "A" }]
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "A2A Research Tasks by Outcome",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 22 },
+      "targets": [{ "expr": "day28_a2a_tasks_total", "legendFormat": "{{outcome}}", "refId": "A" }]
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "LiteLLM Total Spend (USD)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 22 },
+      "targets": [{ "expr": "sum(litellm_spend_metric) or sum(litellm_proxy_total_requests_metric)", "legendFormat": "litellm", "refId": "A" }]
+    },
+    {
+      "id": 14, "type": "timeseries", "title": "LiteLLM Tokens (Input / Output)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 28 },
+      "targets": [
+        { "expr": "sum(litellm_input_tokens_metric)", "legendFormat": "input_tokens", "refId": "A" },
+        { "expr": "sum(litellm_output_tokens_metric)", "legendFormat": "output_tokens", "refId": "B" }
+      ]
+    }
+  ]
+}
