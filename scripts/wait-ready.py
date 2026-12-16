@@ -43,7 +43,7 @@ def build_checks(env: dict[str, str]) -> dict[str, list[tuple[str, str, dict[str
 
     return {
         "core": [
-            ("minio", f"http://{host}:{env.get('PORT_MINIO_API', '28103')}/minio/health/live", {}),
+            ("minio", f"http://{host}:{env.get('PORT_MINIO_API', '28103')}/health", {}),
             ("qdrant", f"http://{host}:{env.get('PORT_QDRANT', '28107')}/collections", qdrant_headers),
             ("litellm", f"http://{host}:{env.get('PORT_LITELLM', '28108')}/health/liveliness", {}),
         ],
