@@ -12,6 +12,7 @@
 models/
 evidence/
 volumes/
+data/generated/
 .work/
 
 # Python & OS
