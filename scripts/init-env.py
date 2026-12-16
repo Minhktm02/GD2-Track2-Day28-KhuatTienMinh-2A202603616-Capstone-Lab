@@ -83,6 +83,19 @@ def sync_env() -> None:
 
     ENV_FILE.write_text("\n".join(output_lines) + "\n", encoding="utf-8")
     chmod_600(ENV_FILE)
+
+    # Write Prometheus scrape secret files inside gitignored .work/
+    final_env = parse_env(ENV_FILE)
+    work_dir = ROOT / ".work"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    for fname, key in (
+        ("litellm_master_key", "LITELLM_MASTER_KEY"),
+        ("qdrant_api_key", "QDRANT_API_KEY"),
+    ):
+        p = work_dir / fname
+        p.write_text(final_env.get(key, ""), encoding="utf-8")
+        chmod_600(p)
+
     print(f"[init-env] Da dong bo {ENV_FILE.name} (sinh moi {generated_count} secret).")
 
 
