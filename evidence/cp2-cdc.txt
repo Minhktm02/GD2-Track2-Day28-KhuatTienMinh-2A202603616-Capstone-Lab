@@ -1,0 +1,7 @@
+=== CP2 DATA & CDC VERIFICATION (2026-12-16T05:47:46.799803+00:00) ===
+[1] Deterministic datagen: 2 runs identical sha256=06bb7c078960760a7f66cac798468a58bab490ff23908eda5d58d157da534afa
+[2] Postgres counts: accounts=200, orders=2000, credit_requests=300
+[3] Debezium connector: state=RUNNING, tasks=['RUNNING']
+[4] Kafka topics verified: ['vin.crm.accounts', 'vin.erp.credit_requests', 'vin.erp.orders']
+[5] Live CDC update verified on vin.crm.accounts: 4272000000 -> 4273000000 -> 4272000000 (total msgs=202)
+=== CP2 PASSED ===

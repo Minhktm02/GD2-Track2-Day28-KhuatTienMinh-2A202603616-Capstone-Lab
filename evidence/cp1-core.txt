@@ -1,0 +1,11 @@
+=== CP1 CORE VERIFICATION (2026-12-16T05:44:35.437362+00:00) ===
+[1] pg_isready: /var/run/postgresql:5432 - accepting connections
+[2] Postgres checks: extension=vector, wal_level=logical, publication=day28_publication
+[3] MinIO/RustFS S3 live: HTTP 200 (buckets: lake, artifacts, langfuse)
+[4] Qdrant auth: without_key=HTTP 401, with_key=HTTP 200
+[5] LiteLLM health=200, invalid_key=HTTP 401
+[6] LiteLLM virtual keys: existing (agent-api, budget=1.0); existing (research-agent, budget=0.5)
+[7] LiteLLM chat (alias=llm): HTTP 200, reply='Chào!'
+[8] LiteLLM embeddings (alias=embed): HTTP 200, dim=384
+[9] LiteLLM /metrics/: HTTP 200, contains 'litellm_' metrics
+=== CP1 PASSED ===

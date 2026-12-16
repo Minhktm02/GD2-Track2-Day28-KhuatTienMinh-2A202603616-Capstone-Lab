@@ -1,0 +1,10 @@
+=== CP3 LAKEHOUSE + AIRFLOW + QDRANT VERIFICATION (2026-12-16T05:54:06.414883+00:00) ===
+[0] Initial CDC publish OK: gold_version=0, row_count=200
+[0b] Docs pipeline (bronze->silver->contract->embed) OK
+[1] Source update -> Gold version incremented 0 -> 1 -> 3, /facts/C-1001 matched 4274000000
+[2] Contract violation (C-1003 credit=999M): HTTP 422 + quarantine, Gold stayed v3; after restore -> v4
+[3] Delete propagation verified: C-9999 inserted -> Gold 200 -> deleted -> Gold 404
+[4] Bronze replay idempotent: rows=2512, changed=False
+[5] Qdrant semantic search ('Ai được phê duyệt hạn mức tín dụng?', role=viewer): top3=['DOC-CREDIT-03', 'DOC-CREDIT-08', 'DOC-CREDIT-01']
+[6] Airflow webserver HTTP 200, OpenLineage events available (count>=5)
+=== CP3 PASSED ===

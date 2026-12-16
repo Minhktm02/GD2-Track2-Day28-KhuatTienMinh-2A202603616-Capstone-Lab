@@ -1,0 +1,7 @@
+=== CP6 OBSERVABILITY VERIFICATION (2026-12-16T06:15:40.169976+00:00) ===
+[1] Prometheus targets: 10/10 UP (['agent-api', 'litellm', 'mcp-actions', 'mcp-data', 'mcp-knowledge', 'pipeline', 'prometheus', 'qdrant', 'research-agent', 'sandbox-runner'])
+[2] Prometheus SLO rules loaded (7 rules): ['AgentAvailabilityLow', 'AgentLatencyHigh', 'PipelineStalled', 'PipelineErrors', 'ScrapeDown', 'day28:agent_availability_1h', 'day28:agent_latency_p95_5m']
+[3] Alert drill (stop/start pipeline): ScrapeDown triggered and cleared cleanly
+[4] Grafana HTTP 200, provisioned dashboard 'vin-day28-overview' with 14 panels
+[5] Langfuse trace verified: id=4136c221-b071-44e9-8e9c-2569f903d5d9, name=agent-chat, sessionId=analyst:eddd0485-0ff1-492b-84d8-d07efaf09c68
+=== CP6 PASSED ===
