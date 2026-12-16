@@ -28,3 +28,17 @@ litellm_settings:
   callbacks: ["prometheus"]
   drop_params: true
   set_verbose: false
+
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:8000/mcp
+    transport: http
+    extra_headers: ["Authorization", "x-mcp-mcp-data-authorization"]
+  mcp_knowledge:
+    url: http://mcp-knowledge:8000/mcp
+    transport: http
+    extra_headers: ["Authorization", "x-mcp-mcp-knowledge-authorization"]
+  mcp_actions:
+    url: http://mcp-actions:8000/mcp
+    transport: http
+    extra_headers: ["Authorization", "x-mcp-mcp-actions-authorization"]
