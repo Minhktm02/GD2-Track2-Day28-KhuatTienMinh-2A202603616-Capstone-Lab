@@ -109,6 +109,10 @@ Xem bằng chứng tại [evidence/cp6-obs.txt](../evidence/cp6-obs.txt):
 - **Grafana**: Provision tự động datasource Prometheus và dashboard `vin-day28-overview` gồm **14 panel** (targets UP, Gold version, availability 1h, latency p95 5m, CDC delay, MCP tool calls, denied tools, bronze heartbeat, sandbox runs, A2A tasks, LiteLLM spend/tokens).
 - **Langfuse v3**: Đã xác minh trace `agent-chat` ghi thành công qua API (`/api/public/traces`) với `sessionId = <user>:<thread_id>` kèm span `CHAT` và từng `TOOL:*`, không ghi mật khẩu/khóa.
 
+![Grafana Dashboard 14 panels](grafana-dashboard.png)
+
+![Langfuse Trace agent-chat & tool spans](langfuse-trace.png)
+
 ---
 
 ## 8. Chi phí LLM
@@ -145,7 +149,6 @@ Xem bằng chứng tại [evidence/cp6-obs.txt](../evidence/cp6-obs.txt):
 
 - Chưa kiểm chứng **gVisor `runsc`** thật do chạy trên Windows 10 + Docker Desktop (đã thay bằng `runc` cứng hóa đầy đủ).
 - Chưa thực hiện phần cộng **nối trace bằng W3C `traceparent`** giữa `agent-api` và LiteLLM, chưa chạy profile Qwen cục bộ hay kịch bản chaos/load test quy mô lớn.
-- Chưa chụp ảnh màn hình UI Grafana/Langfuse thủ công bằng trình duyệt (toàn bộ dữ liệu dashboard 14 panel, 10/10 targets, alert drill và trace Langfuse đã được xác minh tự động qua API và lưu log trong `evidence/cp6-obs.txt`).
 
 ---
 
