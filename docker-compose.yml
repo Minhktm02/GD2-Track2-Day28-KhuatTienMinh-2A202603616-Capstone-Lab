@@ -397,3 +397,123 @@ services:
       timeout: 10s
       retries: 10
       start_period: 40s
+
+  # =========================================================================
+  # CP4 · MCP SERVERS + A2A RESEARCH AGENT
+  # =========================================================================
+  mcp-data:
+    build:
+      context: .
+      dockerfile: services/mcp_service.Dockerfile
+      args:
+        SERVICE_DIR: services/mcp-data
+    profiles: ["agents"]
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      APP_PG_DSN: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
+      PIPELINE_URL: http://pipeline:8000
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${PORT_MCP_DATA:-28112}:8000"
+    networks:
+      - core-net
+      - agents-net
+      - obs-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  mcp-knowledge:
+    build:
+      context: .
+      dockerfile: services/mcp_service.Dockerfile
+      args:
+        SERVICE_DIR: services/mcp-knowledge
+    profiles: ["agents"]
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      litellm:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_URL: http://litellm:4000
+      LITELLM_AGENT_KEY: ${LITELLM_AGENT_KEY}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${PORT_MCP_KNOWLEDGE:-28113}:8000"
+    networks:
+      - agents-net
+      - obs-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  mcp-actions:
+    build:
+      context: .
+      dockerfile: services/mcp_service.Dockerfile
+      args:
+        SERVICE_DIR: services/mcp-actions
+    profiles: ["agents"]
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      APP_PG_DSN: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${PORT_MCP_ACTIONS:-28114}:8000"
+    networks:
+      - core-net
+      - agents-net
+      - obs-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  research-agent:
+    build:
+      context: .
+      dockerfile: services/mcp_service.Dockerfile
+      args:
+        SERVICE_DIR: services/research-agent
+    profiles: ["agents"]
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      mcp-knowledge:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      A2A_TOKEN: ${A2A_TOKEN}
+      MCP_KNOWLEDGE_URL: http://mcp-knowledge:8000/mcp
+      LITELLM_URL: http://litellm:4000
+      LITELLM_RESEARCH_KEY: ${LITELLM_RESEARCH_KEY}
+      A2A_PUBLIC_URL: http://127.0.0.1:${PORT_RESEARCH_AGENT:-28111}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${PORT_RESEARCH_AGENT:-28111}:8000"
+    networks:
+      - agents-net
+      - obs-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
