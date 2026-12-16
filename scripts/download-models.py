@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tai mo hinh embedding da ngon ngu 384 chieu vao ./models (chay 1 lan, idempotent)."""
+"""Tai mo hinh embedding da ngon ngu 384 chieu (ONNX AVX2) vao ./models (idempotent)."""
 
 from __future__ import annotations
 
@@ -13,28 +13,25 @@ DEFAULT_REPO = os.environ.get(
     "EMBEDDING_MODEL_NAME",
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
 )
+ONNX_REL_PATH = "onnx/model_quint8_avx2.onnx"
 
 
 def target_dir(repo_id: str) -> Path:
-    short_name = repo_id.split("/")[-1]
-    return MODELS_DIR / short_name
+    return MODELS_DIR / repo_id.split("/")[-1]
 
 
 def is_already_downloaded(dest: Path) -> bool:
-    if not dest.exists():
-        return False
-    has_config = (dest / "config.json").exists()
-    has_weights = any(
-        (dest / fname).exists()
-        for fname in ("model.safetensors", "pytorch_model.bin")
+    return (
+        (dest / "config.json").exists()
+        and (dest / "tokenizer.json").exists()
+        and (dest / ONNX_REL_PATH).exists()
     )
-    return has_config and has_weights
 
 
 def main() -> int:
     dest = target_dir(DEFAULT_REPO)
     if is_already_downloaded(dest):
-        print(f"[models] Mo hinh da ton tai tai {dest}, bo qua tai lai.")
+        print(f"[models] Mo hinh ONNX da ton tai tai {dest}, bo qua tai lai.")
         return 0
 
     try:
@@ -49,11 +46,17 @@ def main() -> int:
         return 1
 
     dest.mkdir(parents=True, exist_ok=True)
-    print(f"[models] Dang tai {DEFAULT_REPO} -> {dest} ...")
+    print(f"[models] Dang tai {DEFAULT_REPO} (ONNX INT8 384-dim) -> {dest} ...")
     snapshot_download(
         repo_id=DEFAULT_REPO,
         local_dir=str(dest),
-        ignore_patterns=["*.onnx", "*.ot", "*.h5", "openvino/*", "onnx/*"],
+        allow_patterns=[
+            "config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            ONNX_REL_PATH,
+        ],
     )
     print(f"[models] Hoan tat tai mo hinh tai {dest}.")
     return 0
