@@ -47,6 +47,7 @@ up: init-env models
 	@$(PYTHON) scripts/wait-ready.py --profile core
 	$(COMPOSE) --profile core --profile data up -d
 	@$(PYTHON) scripts/wait-ready.py --profile data
+	@$(PYTHON) scripts/bootstrap-all.py
 	$(COMPOSE) --profile core --profile data --profile agents up -d
 	@$(PYTHON) scripts/wait-ready.py --profile agents
 	$(COMPOSE) $(PROFILES_ALL) up -d
@@ -62,12 +63,11 @@ status:
 	$(COMPOSE) $(PROFILES_ALL) ps
 
 verify:
-	@$(PYTHON) scripts/wait-ready.py --profile all
+	@$(PYTHON) scripts/verify-cp1.py
+	@$(PYTHON) scripts/verify-cp2.py
+	@$(PYTHON) scripts/verify-cp3.py
+	@$(PYTHON) scripts/verify-cp4.py
+	@$(PYTHON) scripts/verify-cp6.py
 
 test:
-	@if [ -f tests/run_acceptance.py ]; then \
-		$(PYTHON) tests/run_acceptance.py; \
-	else \
-		echo "tests/run_acceptance.py chua duoc tao (se hoan thien o CP5)."; \
-		exit 1; \
-	fi
+	@$(PYTHON) tests/run_acceptance.py

@@ -1,0 +1,6 @@
+=== CP4 MCP + RBAC + A2A VERIFICATION (2026-12-16T05:58:49.216038+00:00) ===
+[1] MCP tools/list OK (8 tools): ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage', 'search_documents', 'get_document', 'create_credit_request']
+[2] Direct MCP RBAC verified: viewer read_crm=200, read_erp=403, create_credit_request=403, analyst-doc=403
+[3] Analyst read_erp=200; create_credit_request idempotent: id=R-726512, replay=True, db_rows=1
+[4] A2A Research Agent: card=200(public), unauth=401, task=completed, sources=['DOC-CREDIT-02', 'DOC-CREDIT-01', 'DOC-CREDIT-08', 'DOC-ORDER-05'], answer='Trần hạn mức tín dụng theo phân khúc khách hàng được quy định như sau: phân khúc SME tối đa 400.000.000 VND, phân khúc Mid-market tối đa 2.0'...
+=== CP4 PASSED ===
